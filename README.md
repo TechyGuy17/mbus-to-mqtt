@@ -29,6 +29,8 @@ When installed, you will see a configuration tab, bellow is a explination what e
 ```
 After this, copy the content of sensor.yaml to configuration.yaml of home assistant, change the name of the sensor and the mbus secondary address on all the places were it says FFFFFFFFFFFFFFFF. Restart home assistant and you're all set!
 
+More examples (electricity, water, gas, heat and humidity) are in [sensor-examples.yaml](sensor-examples.yaml).
+
 ## Contribute
 
 Anyone is more then welcome to contribute to the project, to contribute, please follow the following pattern:

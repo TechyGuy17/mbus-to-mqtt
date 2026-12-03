@@ -1,0 +1,155 @@
+# More sensor examples. Copy the ones you need to the "sensor:" list in configuration.yaml
+# and replace FFFFFFFFFFFFFFFF with the secondary address of your meter.
+#
+# Every meter numbers and scales its values differently, so check yours first:
+# 1. In Home Assistant, go to Settings > Devices & services > MQTT > Configure and
+#    listen to the topic mbusmeters/#
+# 2. Find the value you want under DataRecord and put its "_id" in the template.
+# 3. Look at its "Unit" to see how to scale it, for example:
+#      Energy (10 Wh)       -> / 100  gives kWh
+#      Volume (1e-2  m^3)   -> / 100  gives m³
+#      Volume (m m^3)       -> / 1000 gives m³
+#      Power (100 W)        -> * 100  gives W
+#
+# The meter named above each group is the one the ids and scaling are taken from.
+mqtt:
+  sensor:
+    # Electricity meter (Finder 7E.23)
+    - name: "Electricity Energy"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_energy
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "0") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}
+    - name: "Electricity Voltage"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_voltage
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "2") | first %}
+        {{ rec.Value | float }}
+    - name: "Electricity Current"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_current
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "A"
+      device_class: current
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "3") | first %}
+        {{ (rec.Value | float / 10) | round(3) }}
+    - name: "Electricity Power"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_power
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "4") | first %}
+        {{ (rec.Value | float * 10) | round(3) }}
+
+    # Water meter (Itron Cyble)
+    - name: "Water Meter"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_water
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "m³"
+      device_class: water
+      state_class: total_increasing
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "4") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}
+
+    # Gas meter (Itron Cyble)
+    - name: "Gas Meter"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_gas
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "m³"
+      device_class: gas
+      state_class: total_increasing
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "4") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}
+
+    # Heat meter (Kamstrup Multical 601)
+    - name: "Heat Energy"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_heat_energy
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "1") | first %}
+        {{ rec.Value | float }}
+    - name: "Heat Flow Temperature"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_flow_temperature
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "4") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}
+    - name: "Heat Return Temperature"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_return_temperature
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "5") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}
+    - name: "Heat Power"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_heat_power
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "7") | first %}
+        {{ (rec.Value | float * 100) | round(3) }}
+    - name: "Heat Volume Flow"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_volume_flow
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "m³/h"
+      device_class: volume_flow_rate
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "9") | first %}
+        {{ (rec.Value | float / 1000) | round(3) }}
+
+    # Temperature and humidity sensor (Elvaco)
+    - name: "Room Humidity"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_humidity
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "%"
+      device_class: humidity
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "1") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}
+    - name: "Room Temperature"
+      unique_id: mbusmeters.FFFFFFFFFFFFFFFF_room_temperature
+      state_topic: "mbusmeters/FFFFFFFFFFFFFFFF"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      value_template: >
+        {% set recs = value_json.MBusData.DataRecord %}
+        {% set rec = ([recs] if recs is mapping else recs) | selectattr("_id", "eq", "4") | first %}
+        {{ (rec.Value | float / 100) | round(3) }}

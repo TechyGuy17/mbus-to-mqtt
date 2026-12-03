@@ -1,14 +1,11 @@
 name: "mbus to mqtt"
 description: "Unofficial M-Bus to mqtt Add-on"
-version: "0.1.4"
+version: "0.1.5"
 slug: "mbus_to_mqtt"
 init: false
 arch:
   - aarch64
   - amd64
-  - armhf
-  - armv7
-  - i386
 options: 
   mqtt_user: null
   mqtt_pass: null

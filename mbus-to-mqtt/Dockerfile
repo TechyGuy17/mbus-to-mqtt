@@ -32,6 +32,7 @@ RUN cd libmbus && ./build.sh && ./configure && make -j4 && make install
 # Add the cron job
 RUN crontab -l | { cat; echo "*/15 * * * *  bash /fetch_meters.sh"; } | crontab -
 
-CMD crond -f
+# Read the meters once at startup, then every 15 minutes
+CMD bash /fetch_meters.sh; exec crond -f
 
 
